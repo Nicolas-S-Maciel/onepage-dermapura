@@ -1,0 +1,47 @@
+name: CI/CD One-Page DermaPura
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  ci:
+    name: CI - Validar e construir imagem
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v4
+
+      - name: Validar a one-page
+        run: |
+          test -f index.html
+          grep -qi "DermaPura" index.html
+          grep -qi "Validação de sistemas" index.html
+
+      - name: Construir imagem Docker (usa o Dockerfile)
+        run: docker build -t onepage:${{ github.sha }} .
+
+  cd:
+    name: CD - Publicar na EC2
+    needs: ci
+    runs-on: ubuntu-latest
+    steps:
+      - name: Atualizar e subir o container na EC2
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.EC2_HOST }}
+          username: ${{ secrets.EC2_USER }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          script: |
+            cd ~/app
+            git fetch origin
+            git reset --hard origin/main
+            docker build -t onepage .
+            docker rm -f onepage || true
+            docker run -d --name onepage --restart always -p 80:80 onepage
+
+      - name: Testar se a página está no ar
+        run: |
+          sleep 8
+          curl -f http://${{ secrets.EC2_HOST }} | grep -qi "DermaPura"
