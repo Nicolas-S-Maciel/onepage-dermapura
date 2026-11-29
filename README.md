@@ -3,7 +3,7 @@
 ![CI/CD](https://github.com/Nicolas-S-Maciel/onepage-dermapura/actions/workflows/deploy.yml/badge.svg)
 
 One-page da **DermaPura Cosméticos** publicada na AWS com pipeline de CI/CD.
-Projeto do **LAB11 – Projeto Cloud** (Devops-LAB, UniSenai, Turma A, nov/2026).
+Projeto do **LAB11 – Projeto Cloud** (Devops-LAB, UniSenai, nov/2026).
 
 ## Identificação
 
